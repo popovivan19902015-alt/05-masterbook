@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="MasterBook — учебная онлайн-запись к мастеру. Данные хранятся только в браузере."
+    />
+    <title>MasterBook — онлайн-запись к мастеру</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">MB</div>
+          <div>
+            <h1 class="brand-name">MasterBook</h1>
+            <p class="brand-tag">Учебная онлайн-запись к мастеру</p>
+          </div>
+        </div>
+        <span class="demo-pill">Учебная версия</span>
+      </header>
+
+      <aside class="demo-banner" role="note">
+        <strong>Учебное хранение.</strong>
+        Записи сохраняются только в localStorage этого браузера и не
+        синхронизируются между устройствами или клиентами. WhatsApp, Telegram и
+        сервер не подключены. Цены помечены как учебные.
+      </aside>
+
+      <nav class="steps" aria-label="Шаги записи" id="steps-nav">
+        <ol class="steps-list">
+          <li class="step is-active" data-step-indicator="1">
+            <span class="step-num">1</span>
+            <span class="step-label">Услуга</span>
+          </li>
+          <li class="step" data-step-indicator="2">
+            <span class="step-num">2</span>
+            <span class="step-label">Мастер</span>
+          </li>
+          <li class="step" data-step-indicator="3">
+            <span class="step-num">3</span>
+            <span class="step-label">Дата</span>
+          </li>
+          <li class="step" data-step-indicator="4">
+            <span class="step-num">4</span>
+            <span class="step-label">Время</span>
+          </li>
+          <li class="step" data-step-indicator="5">
+            <span class="step-num">5</span>
+            <span class="step-label">Подтверждение</span>
+          </li>
+        </ol>
+      </nav>
+
+      <main id="app-main">
+        <!-- Шаг 1: услуга -->
+        <section
+          class="panel"
+          id="step-service"
+          data-panel="1"
+          aria-labelledby="title-service"
+        >
+          <h2 id="title-service">Выберите услугу</h2>
+          <p class="panel-lead">
+            Длительность влияет на занятый интервал. Стоимость — учебная.
+          </p>
+          <div
+            class="option-grid"
+            id="service-list"
+            role="radiogroup"
+            aria-labelledby="title-service"
+          ></div>
+          <div class="panel-actions">
+            <button type="button" class="btn btn-primary" id="btn-to-master" disabled>
+              Далее: мастер
+            </button>
+          </div>
+        </section>
+
+        <!-- Шаг 2: мастер -->
+        <section
+          class="panel"
+          id="step-master"
+          data-panel="2"
+          hidden
+          aria-labelledby="title-master"
+        >
+          <h2 id="title-master">Выберите мастера</h2>
+          <p class="panel-lead" id="master-lead">
+            У каждого мастера свой график и занятые интервалы.
+          </p>
+          <div
+            class="option-grid"
+            id="master-list"
+            role="radiogroup"
+            aria-labelledby="title-master"
+          ></div>
+          <p class="empty-state" id="master-empty" hidden>
+            Нет мастеров для выбранной услуги.
+          </p>
+          <div class="panel-actions">
+            <button type="button" class="btn btn-ghost" id="btn-back-service">
+              Назад
+            </button>
+            <button type="button" class="btn btn-primary" id="btn-to-date" disabled>
+              Далее: дата
+            </button>
+          </div>
+        </section>
+
+        <!-- Шаг 3: дата -->
+        <section
+          class="panel"
+          id="step-date"
+          data-panel="3"
+          hidden
+          aria-labelledby="title-date"
+        >
+          <h2 id="title-date">Выберите дату</h2>
+          <p class="panel-lead">
+            Сегодня и следующие 13 дней · часовой пояс
+            <strong>Asia/Qyzylorda</strong>. Прошедшие даты недоступны.
+          </p>
+          <p class="meta-line" id="tz-now" aria-live="polite"></p>
+          <div
+            class="date-grid"
+            id="date-list"
+            role="radiogroup"
+            aria-labelledby="title-date"
+          ></div>
+          <div class="panel-actions">
+            <button type="button" class="btn btn-ghost" id="btn-back-master">
+              Назад
+            </button>
+            <button type="button" class="btn btn-primary" id="btn-to-time" disabled>
+              Далее: время
+            </button>
+          </div>
+        </section>
+
+        <!-- Шаг 4: время -->
+        <section
+          class="panel"
+          id="step-time"
+          data-panel="4"
+          hidden
+          aria-labelledby="title-time"
+        >
+          <h2 id="title-time">Выберите время</h2>
+          <p class="panel-lead" id="time-lead">
+            Слоты учитывают длительность услуги и перерыв между записями.
+          </p>
+          <div class="legend" aria-hidden="true">
+            <span class="legend-item"><i class="dot free"></i> Свободно</span>
+            <span class="legend-item"><i class="dot selected"></i> Выбрано</span>
+            <span class="legend-item"><i class="dot busy"></i> Занято</span>
+            <span class="legend-item"><i class="dot past"></i> Прошло</span>
+          </div>
+          <div class="slots-status" id="slots-status" aria-live="polite">
+            <span class="spinner" aria-hidden="true"></span>
+            Загрузка расписания…
+          </div>
+          <div
+            class="slot-grid"
+            id="slot-list"
+            role="radiogroup"
+            aria-labelledby="title-time"
+            hidden
+          ></div>
+          <p class="hint" id="slot-hint" hidden></p>
+          <div class="panel-actions">
+            <button type="button" class="btn btn-ghost" id="btn-back-date">
+              Назад
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              id="btn-to-confirm"
+              disabled
+            >
+              Далее: подтверждение
+            </button>
+          </div>
+        </section>
+
+        <!-- Шаг 5: подтверждение -->
+        <section
+          class="panel"
+          id="step-confirm"
+          data-panel="5"
+          hidden
+          aria-labelledby="title-confirm"
+        >
+          <h2 id="title-confirm">Подтверждение записи</h2>
+          <p class="panel-lead">
+            Проверьте сводку и заполните контакты. Данные никуда не отправляются.
+          </p>
+
+          <div class="summary" id="booking-summary" aria-live="polite"></div>
+
+          <form id="booking-form" novalidate>
+            <div class="field">
+              <label for="client-name">Имя <span class="req">*</span></label>
+              <input
+                id="client-name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                required
+                maxlength="80"
+                placeholder="Например: Алия"
+              />
+              <p class="field-error" id="error-name" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="client-phone"
+                >Телефон <span class="req">*</span></label
+              >
+              <input
+                id="client-phone"
+                name="phone"
+                type="tel"
+                autocomplete="tel"
+                required
+                inputmode="tel"
+                placeholder="+7 700 123 45 67"
+              />
+              <p class="field-error" id="error-phone" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="client-comment">Комментарий (необязательно)</label>
+              <textarea
+                id="client-comment"
+                name="comment"
+                rows="3"
+                maxlength="300"
+                placeholder="Пожелания к визиту"
+              ></textarea>
+            </div>
+
+            <p class="form-error" id="form-error" role="alert" hidden></p>
+
+            <div class="panel-actions">
+              <button type="button" class="btn btn-ghost" id="btn-back-time">
+                Назад
+              </button>
+              <button type="submit" class="btn btn-primary" id="btn-submit">
+                Подтвердить запись
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Успех -->
+        <section
+          class="panel panel-success"
+          id="step-success"
+          hidden
+          aria-labelledby="title-success"
+        >
+          <div class="success-icon" aria-hidden="true">✓</div>
+          <h2 id="title-success">Запись создана</h2>
+          <p class="panel-lead">
+            Учебное подтверждение. Запись сохранена только в этом браузере.
+          </p>
+          <div class="summary" id="success-summary"></div>
+          <div class="panel-actions">
+            <button type="button" class="btn btn-primary" id="btn-new-booking">
+              Новая запись
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        © 2026 MasterBook · учебный MVP · Asia/Qyzylorda · без сервера
+      </footer>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
